@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#548bc1">
+  <meta name="description" content="周玉锋，乐启享资深教师。浏览图形化编程、机器人搭建与创客课堂的作品、视频和赛事记录。">
+  <title>周玉锋 · 科创教育作品集 | 乐启享资深教师</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="preload" href="pinyon.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="portfolio.css">
+  <script type="module" src="portfolio.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Keep the teacher's original photo and crop the silhouette only on the cover. -->
+      <clipPath id="portrait" clipPathUnits="objectBoundingBox">
+        <path transform="scale(.00122850 .00092081)" d="M365 663 L382 621 Q386 598 398 586 Q410 575 455 551 L480 534 L495 515 Q494 497 503 495 L516 490 Q511 478 499 468 Q484 459 474 429 Q460 417 461 398 L464 390 460 364 454 356 Q447 324 467 295 Q486 260 522 253 Q528 247 540 249 L538 246 553 248 Q580 245 601 259 Q627 271 634 294 L638 310 Q652 324 644 356 Q658 353 658 376 Q657 417 635 419 Q630 438 625 449 L623 481 638 482 659 505 Q676 520 710 539 Q764 557 782 576 L814 628 814 1086 284 1086Z"/>
+      </clipPath>
+      <symbol id="up-right" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15"/></symbol>
+      <symbol id="chevron" viewBox="0 0 24 24"><path d="m8 4 8 8-8 8"/></symbol>
+      <symbol id="close" viewBox="0 0 24 24"><path d="M4 4 20 20M4 20 20 4"/></symbol>
+    </defs>
+  </svg>
+  <main id="post" aria-label="周玉锋个人主页" aria-roledescription="画册">
+    <header>
+      <a href="#home" class="logo" aria-label="周玉锋 · 首页"><img src="mark.svg" alt="">ZYF</a>
+      <nav aria-label="栏目" id="chapters"></nav>
+      <a href="#contact" class="contact">联系我 <svg><use href="#up-right"/></svg></a>
+      <button id="menu" aria-label="打开目录" aria-controls="chapters" aria-expanded="false"><i></i><i></i></button>
+    </header>
+    <div id="track">
+      <section class="slide cover on" aria-label="封面">
+        <div class="portrait"><img src="photo-hero.jpg" alt="周玉锋老师" draggable="false" fetchpriority="high"></div>
+        <div class="identity">
+          <p>乐启享资深教师</p>
+          <h1>周玉锋</h1>
+        </div>
+        <div class="signature" lang="en">Portfolio</div>
+        <div class="band" aria-label="教学影像精选"><div id="row"></div></div>
+        <div class="intro">
+          <p>图形化编程 <em>/</em> 机器人搭建 <em>/</em> 创客教学</p>
+          <h2>把每一行代码变成孩子看得见的作品。</h2>
+        </div>
+        <a href="#about" class="start">开始浏览
+          <svg viewBox="0 0 100 40"><path d="M0 20H96M78 4l18 16-18 16"/></svg>
+        </a>
+        <button id="motion" aria-label="暂停照片滚动"><svg viewBox="0 0 20 20"><path d="M6 3v14M14 3v14"/><path d="M5 3 16 10 5 17Z"/></svg></button>
+      </section>
+    </div>
+    <button class="nav prev" aria-label="上一页"><svg><use href="#chevron"/></svg></button>
+    <button class="nav next" aria-label="下一页"><svg><use href="#chevron"/></svg></button>
+    <div id="dots" aria-label="页码"></div>
+    <span class="status" aria-live="polite"></span>
+  </main>
+  <dialog id="viewer" aria-labelledby="caption">
+    <div class="viewer-head"><h2 id="caption"></h2><button class="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div id="stage"></div>
+    <div class="controls">
+      <button class="back" aria-label="上一个"><svg><use href="#chevron"/></svg></button>
+      <span id="counter"></span>
+      <button class="forward" aria-label="下一个"><svg><use href="#chevron"/></svg></button>
+    </div>
+    <div id="rail"></div>
+  </dialog>
+</body>
+</html>

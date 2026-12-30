@@ -1,5 +1,6 @@
 import { chapters, contact, band } from './content.js'
 import { photos } from './media.js'
+import { renderCourses, stopCourseSound } from './courses.js'
 
 const $ = selector => document.querySelector(selector)
 const post = $('#post'), track = $('#track'), viewer = $('#viewer')
@@ -10,30 +11,63 @@ const icon = '<svg><use href="#up-right"/></svg>'
 const pad = n => String(n).padStart(2, '0')
 const wrap = (i, n) => (i + n) % n
 let cur = 0
-const doodles = [
-  '<path d="M5 30Q46 2 101 15Q52 18 16 43Q56 29 104 26"/>',
-  '<path d="M7 34C40 -19 31 68 59 19S74 65 106 8"/>',
-  '<path d="M6 35 25 7 35 40 49 11 60 38 74 9 87 34 104 6"/>',
-  '<path d="M5 40Q32 4 70 9L98 17M80 3 102 17 77 28"/>',
-  '<path d="m42 4 8 15 23 1-19 9 5 16-17-10-18 9 7-16-20-9 24-1Z"/>'
-]
+const doodles = {
+  courses: '<path d="M7 34C40 -19 31 68 59 19S74 65 106 8"/>',
+  projects: '<path d="M6 35 25 7 35 40 49 11 60 38 74 9 87 34 104 6"/>',
+  classroom: '<path d="M5 40Q32 4 70 9L98 17M80 3 102 17 77 28"/>',
+  awards: '<path d="m42 4 8 15 23 1-19 9 5 16-17-10-18 9 7-16-20-9 24-1Z"/>'
+}
 
-chapters.forEach(({id, title, en, copy, pieces, actions}, i) => {
+function projectArticle({id, name, category, poster, tagline, url, description, details}) {
+  return `<article class="project-feature" data-project="${id}" aria-label="${name}">
+    <button class="project-poster" aria-label="放大${name}海报">
+      <img src="${poster}" width="1774" height="887" loading="lazy" alt="${name} · ${tagline}">
+    </button>
+    <h3>${name}<small>${category}</small></h3>
+    <p>${description}</p>
+    <p>${details}</p>
+    <a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="体验平台 · ${name}">体验平台 ${icon}</a>
+  </article>`
+}
+
+chapters.forEach(({id, title, en, copy, pieces, actions, projects, courses, intro}, i) => {
   $('#chapters').insertAdjacentHTML('beforeend', `<a href="#${id}">${title}</a>`)
   const slide = document.createElement('section')
   slide.className = 'slide chapter'
+  slide.dataset.chapter = id
   slide.setAttribute('aria-label', title)
+  if (courses) {
+    renderCourses(slide, courses, pad(i+1), title, en, doodles[id])
+    track.append(slide)
+    return
+  }
+  if (projects) {
+    slide.innerHTML = `<div class="sheet-scroll"><div class="project-sheet">
+      <div class="project-head">
+        <div class="project-title"><p>${pad(i+1)} <span>${en}</span></p><h2>${title}</h2></div>
+        <div class="project-intro">
+          <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3Q11 12 20 13Q11 14 10 23Q9 14 0 13Q9 12 10 3M19 0Q19.5 4.5 24 5Q19.5 5.5 19 10Q18.5 5.5 14 5Q18.5 4.5 19 0"/></svg>${intro.title}</strong>
+          <p>${intro.text}</p>
+        </div>
+      </div>
+      ${projects.map(projectArticle).join('')}
+    </div></div>`
+    slide.querySelectorAll('.project-poster').forEach((button, n) => {
+      const {poster, name} = projects[n]
+      button.onclick = () => openViewer([{src:poster, title:name+' · 项目海报'}])
+    })
+    track.append(slide)
+    return
+  }
   slide.innerHTML = `<p class="copy">${copy}</p>
-    <div class="collage">
-      <svg class="deco" viewBox="0 0 110 50" aria-hidden="true">${doodles[i]}</svg>
-    </div>
+    <div class="collage">${doodles[id] ? `<svg class="deco" viewBox="0 0 110 50" aria-hidden="true">${doodles[id]}</svg>` : ''}</div>
     <div class="heading"><p>${pad(i+1)} <span>${en}</span></p><h2><span>${title}</span></h2></div>
     <div class="actions"></div>`
   const collage = slide.querySelector('.collage')
   pieces.forEach(([photo, x, y, w, h], k) => {
     const p = document.createElement('button')
     p.className = 'piece'
-    p.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%;--delay:${0.10 + k*.085}s`
+    p.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%;--delay:${0.10 + k*.34/pieces.length}s`
     p.innerHTML = `<img draggable="false" src="${photos[photo].src}" alt="${photos[photo].title}" loading="lazy">`
     const set = actions.find(([, entries]) => entries.some(item => item.src === photos[photo].src))[1]
     p.onclick = () => openViewer(set, set.findIndex(item => item.src === photos[photo].src))
@@ -57,6 +91,7 @@ track.insertAdjacentHTML('beforeend', `<section class="slide end" aria-label="�
   <a href="#home">回到封面 ↑</a>
   <small>© ${new Date().getFullYear()} 周玉锋 · 乐启享</small>
 </section>`)
+$('.portrait button').onclick = () => openViewer(chapters[0].actions[0][1])
 $('.invitation button').onclick = () => openViewer(contact)
 document.querySelectorAll('.codes button').forEach((b,i) => b.onclick = () => openViewer(contact,i))
 const slides = [...track.children]
@@ -100,7 +135,14 @@ function place(dx = 0) {
 }
 function render() {
   menu(false)
-  cur = Math.max(0, ids.indexOf(location.hash.slice(1)))
+  const [chapterId, projectId] = location.hash.slice(1).split('/')
+  if (chapterId !== 'courses') stopCourseSound()
+  cur = Math.max(0, ids.indexOf(chapterId))
+  const pane = slides[cur].querySelector('.sheet-scroll')
+  if (pane) {
+    const project = [...pane.querySelectorAll('[data-project]')].find(el => el.dataset.project === projectId)
+    pane.scrollTop = project ? project.offsetTop - 8 : 0
+  }
   slides.forEach((slide,i) => {
     slide.classList.toggle('on',i === cur)
     slide.inert = i !== cur
@@ -108,7 +150,7 @@ function render() {
       slide.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager' })
     }
   })
-  post.classList.toggle('light',cur > 0 && cur < last)
+  post.classList.toggle('light', ['about','courses','projects','awards'].includes(ids[cur]))
   post.classList.toggle('home',cur === 0)
   $('.prev').disabled = cur === 0
   $('.next').disabled = cur === last
@@ -116,7 +158,7 @@ function render() {
     if (a.hash === '#' + ids[cur]) a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   })
-  $('.status').textContent = `${cur + 1} / ${slides.length}  ${names[cur]}`
+  $('#post > .status').textContent = `${cur + 1} / ${slides.length}  ${names[cur]}`
   place()
   motion()
 }
@@ -127,7 +169,7 @@ function go(i) {
   render()
 }
 post.addEventListener('click', e => {
-  const link = e.target.closest('a')
+  const link = e.target.closest('a[href^="#"]')
   if (link && !e.ctrlKey && !e.metaKey) {
     e.preventDefault()
     menu(false)
@@ -147,7 +189,8 @@ function openViewer(set, initial = 0) {
   rail.replaceChildren()
   const list = !!(items[0].text || items[0].src.endsWith('.mp4'))
   rail.classList.toggle('list', list)
-  rail.hidden = items === contact
+  rail.hidden = items === contact || items.length === 1
+  $('.controls').hidden = items.length === 1
   items.forEach(({title,src}, i) => {
     const b = document.createElement('button')
     b.innerHTML = list ? pad(i+1)+' '+title : `<img loading="lazy" src="${src}" alt="${title}">`
@@ -196,7 +239,7 @@ window.addEventListener('keydown', e => {
 let drag, topLayer = 3, suppress = false
 post.addEventListener('pointerdown', e => {
   suppress = false
-  if (!e.isPrimary || e.button || e.target.closest('header,.nav,#dots,.actions,#motion,.start,.end button')) return
+  if (!e.isPrimary || e.button || e.target.closest('header,.nav,#dots,.actions,#motion,a,.end button')) return
   const piece = e.pointerType === 'touch' || matchMedia('(max-aspect-ratio:4/5)').matches ? null : e.target.closest('.piece')
   const parent = piece?.parentElement
   drag = {x:e.clientX, y:e.clientY, id:e.pointerId, time:performance.now(), piece,
@@ -247,6 +290,12 @@ post.addEventListener('click', e => {
 let lastWheel = 0
 post.addEventListener('wheel', e => {
   if (e.ctrlKey || viewer.open || Math.abs(e.deltaX)+Math.abs(e.deltaY)<3) return
+  const pane = e.target.closest('.sheet-scroll')
+  if (pane && Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
+      (e.deltaY < 0 ? pane.scrollTop > 0 : pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1)) {
+    lastWheel = performance.now()
+    return
+  }
   const now = performance.now(), delta = Math.abs(e.deltaX)>Math.abs(e.deltaY) ? e.deltaX : e.deltaY
   const idle = now-lastWheel
   lastWheel = now

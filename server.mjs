@@ -16,7 +16,8 @@ const types = {
   '.jpeg': 'image/jpeg',
   '.webp': 'image/webp',
   '.woff2': 'font/woff2',
-  '.mp4': 'video/mp4'
+  '.mp4': 'video/mp4',
+  '.mp3': 'audio/mpeg'
 }
 
 createServer((req, res) => {

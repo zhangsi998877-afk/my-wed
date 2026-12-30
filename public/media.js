@@ -1,5 +1,5 @@
 export const photos = [
-  {"src": "photo-hero.jpg", "title": "个人留影"}, // 0
+  {"src": "portrait-original.jpg", "title": "个人留影"}, // 0
   {"src": "photo-wrcc.webp", "title": "世界机器人大赛现场"}, // 1
   {"src": "media/hero-background.webp", "title": "校园留影"}, // 2
   {"src": "assets/00c728913ce6ca7775453b734bbed62a-4X-xHoB8.jpg", "title": "课堂答疑"}, // 3

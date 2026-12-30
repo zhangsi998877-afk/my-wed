@@ -113,7 +113,7 @@ export function stopCourseSound() {
 
 function setupSound(slide, courses) {
   const toggle = slide.querySelector('.course-sound')
-  const clips = courses.map(({id}) => new Audio(`sounds/${id}.mp3`))
+  const clips = []
   let enabled = true
   // Storage can be unavailable in private browsing.
   try { enabled = localStorage.getItem(soundKey) !== 'off' } catch {}
@@ -135,7 +135,7 @@ function setupSound(slide, courses) {
   return i => {
     if (!enabled) return
     stopCourseSound()
-    playingSound = clips[i]
+    playingSound = clips[i] ??= new Audio(`sounds/${courses[i].id}.mp3`)
     playingSound.currentTime = 0
     // Playback may be interrupted by a second tap or blocked by the browser.
     playingSound.play().catch(() => {})

@@ -4,13 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
-  <link rel="preload" href="sky-lab.png" as="image" fetchpriority="high">
+  <link rel="canonical" href="https://zyf.codebn.cn/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="周玉锋 · 科创教育作品集">
+  <meta property="og:description" content="从孩子的第一行代码到机器人赛场，看看周玉锋老师的课程、课堂和创客作品。">
+  <meta property="og:url" content="https://zyf.codebn.cn/">
+  <meta property="og:image" content="https://zyf.codebn.cn/optimized/share.webp">
+  <meta property="og:image:alt" content="周玉锋老师">
+  <link rel="preload" media="(max-width: 850px)" as="image" href="optimized/sky-small.webp" fetchpriority="high">
+  <link rel="preload" media="(width > 850px)" as="image" href="optimized/sky.webp" fetchpriority="high">
+  <link rel="modulepreload" href="content.js">
+  <link rel="modulepreload" href="media.js">
+  <link rel="modulepreload" href="courses.js">
   <meta name="description" content="周玉锋，乐启享资深教师。了解 Scratch 编程、Python 编程、机器人创客和 AI 课程，浏览课堂作品、视频和赛事记录。">
   <title>周玉锋 · 科创教育作品集 | 乐启享资深教师</title>
   <link rel="icon" href="mark.svg">
   <link rel="preload" href="pinyon.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="portfolio.css">
   <link rel="stylesheet" href="courses.css">
+  <link rel="preload" href="lexend.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="portfolio.js"></script>
 </head>
 <body>
@@ -24,14 +36,21 @@
   <main id="post" aria-label="周玉锋个人主页" aria-roledescription="画册">
     <header>
       <a href="#home" class="logo" aria-label="周玉锋 · 首页"><img src="mark.svg" alt="">ZYF</a>
-      <nav aria-label="栏目" id="chapters"></nav>
+      <nav aria-label="栏目" id="chapters">
+        <a href="#about">关于我</a>
+        <a href="#showcase">项目展示</a>
+        <a href="#courses">课程方向</a>
+        <a href="#projects">创客作品</a>
+        <a href="#classroom">课堂影像</a>
+        <a href="#awards">赛事荣誉</a>
+      </nav>
       <a href="#contact" class="contact">联系我 <svg><use href="#up-right"/></svg></a>
       <button id="menu" aria-label="打开目录" aria-controls="chapters" aria-expanded="false"><i></i><i></i></button>
     </header>
     <div id="track">
       <section class="slide cover on" aria-label="封面">
         <div class="sky">
-          <div class="portrait"><button aria-label="查看周玉锋老师原照"><img src="portrait-cartoon.png" width="1086" height="1448" alt="周玉锋老师的卡通形象" draggable="false" fetchpriority="high"></button></div>
+          <div class="portrait"><button aria-label="查看周玉锋老师原照"><img src="optimized/teacher.webp" srcset="optimized/teacher-small.webp 720w, optimized/teacher.webp 1087w" sizes="(max-aspect-ratio:4/5) 76vw, 48vw" width="1087" height="1447" alt="周玉锋老师" draggable="false" fetchpriority="high"></button></div>
           <div class="identity">
             <p>乐启享资深教师</p>
             <div class="name"><h1>周玉锋</h1><span class="signature" lang="en">Portfolio</span></div>
@@ -52,8 +71,14 @@
     <div id="dots" aria-label="页码"></div>
     <span class="status" aria-live="polite"></span>
   </main>
+  <noscript>
+    <style>#post{height:auto}#post header,.portrait,.nav,#dots,.band,.film-link,#motion,.starts{display:none}#track,.sky,.identity{position:static;transform:none}.slide{flex:1}.sky{padding:3rem 6%}.plain{padding:2rem 6%;color:white;line-height:2}.plain a{display:inline-block;text-decoration:underline;margin:1rem}</style>
+    <section class="plain"><h2>课堂与作品</h2><p>我在乐启享教 Scratch、Python、机器人创客和 AI 创作，陪孩子把设计变成可以展示的作品。</p>
+      <a href="media/hero.mp4">课堂视频</a><a href="qr-wechat.jpg">微信联系</a><a href="qr-douyin.jpg">抖音主页二维码</a>
+    </section>
+  </noscript>
   <dialog id="viewer" aria-labelledby="caption">
-    <div class="viewer-head"><h2 id="caption"></h2><button class="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <div class="viewer-head"><h2 id="caption" aria-live="polite"></h2><button class="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
     <div id="stage"></div>
     <div class="controls">
       <button class="back" aria-label="上一个"><svg><use href="#chevron"/></svg></button>

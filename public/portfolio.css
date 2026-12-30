@@ -1,6 +1,6 @@
 @font-face{font-family:Lexend;src:url(lexend.woff2);font-weight:100 900;font-display:swap}
 @font-face{font-family:Pinyon;src:url(pinyon.woff2);font-display:swap}
-:root{--ink:#0a2956;--paper:#f1f7ff;--accent:#1556c6;--orange:#ff912d;--edge:5.3vw;--navy:#091e47;--bar:10%;--ease:cubic-bezier(.22,.8,.2,1)}
+:root{--sky:url("optimized/sky.webp");--ink:#0a2956;--paper:#f1f7ff;--accent:#1556c6;--orange:#ff912d;--edge:5.3vw;--navy:#091e47;--bar:10%;--ease:cubic-bezier(.22,.8,.2,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 body{font:400 16px/1.5 Lexend,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden;background:var(--navy);-webkit-font-smoothing:antialiased}
 a,button{color:inherit;font:inherit;cursor:pointer;text-decoration:none;-webkit-tap-highlight-color:transparent}
@@ -9,7 +9,7 @@ a:focus-visible,button:focus-visible{outline:2px solid currentColor;outline-offs
 img{display:block;user-select:none;-webkit-user-drag:none}
 svg{width:1.2em;height:1.2em;stroke:currentColor;stroke-width:1.8;fill:none;display:block;pointer-events:none}
 .defs,.status{position:absolute;width:0;height:0;overflow:hidden}
-#post{height:100vh;height:100dvh;position:relative;overflow:clip;touch-action:pan-y;user-select:none;color:white}
+#post{height:100vh;height:100dvh;position:relative;overflow:clip;touch-action:pan-y pinch-zoom;user-select:none;color:white}
 #post.light{color:var(--ink)}
 header{position:absolute;z-index:10;top:0;left:0;right:0;padding:0 var(--edge);display:flex;align-items:center;height:var(--bar);gap:3.6vw;color:var(--ink);font-weight:600;background:white;box-shadow:0 1px 0 #1026530b;font-size:clamp(14px,1.08vw,18px)}
 .logo,.contact,nav,.start,.actions button,.codes button{display:flex;align-items:center}
@@ -22,13 +22,14 @@ nav a{position:relative;white-space:nowrap}
 nav a:after{content:'';position:absolute;bottom:-7px;height:3px;border-radius:6px;background:var(--orange);left:0;right:0;transform:scaleX(0);transition:.25s}
 nav a:hover:after,nav a[aria-current]:after{transform:scaleX(1)}
 #menu{display:none}
-#track{position:absolute;inset:0;display:flex;transition:transform .65s var(--ease);will-change:transform}
+#track{position:absolute;inset:0;display:flex;transition:transform .5s var(--ease)}
 .drag #track{transition:none;cursor:grabbing}
+#post:not(.ready) #track{transition:none}
 .slide{position:relative;flex:0 0 100%;height:100%;overflow:hidden}
 .cover{background:var(--navy)}
 .sky{
   position:absolute;inset:var(--bar) 0 31%;overflow:clip;color:var(--ink);
-  background:linear-gradient(100deg,#e1f5ff70,transparent 53%),url("sky-lab.png") center bottom/cover no-repeat #95d4ff;
+  background:linear-gradient(100deg,#e1f5ff70,transparent 53%),var(--sky) center bottom/cover no-repeat #95d4ff;
 }
 .portrait{position:absolute;inset:0;overflow:clip;pointer-events:none}
 .portrait button{position:absolute;left:63%;height:min(93%,39vw);bottom:0;aspect-ratio:.82;transform:translateX(-50%);cursor:zoom-in;pointer-events:auto}
@@ -51,7 +52,7 @@ h1{font-size:min(7vw,12.2dvh);font-weight:800;line-height:1.17;letter-spacing:.0
 .start:hover,.contact:hover,.actions button:hover{background:#103e99;color:white;transform:translateY(-2px)}
 .band{position:absolute;top:70.8%;width:100%;height:20.6%;overflow:hidden}
 #row,#row>div{display:flex;width:max-content;height:100%}
-#row{animation:roll 55s linear infinite;will-change:transform}
+#row{animation:roll 55s linear infinite;animation-play-state:paused}
 #row>div{gap:clamp(6px,.85vw,16px);padding-right:clamp(6px,.85vw,16px)}
 #row button{height:100%;aspect-ratio:1.36;overflow:hidden;cursor:zoom-in;border-radius:clamp(9px,1.12vw,24px)}
 #row img,.piece img{height:100%;width:100%;object-fit:cover;transition:transform .45s var(--ease);pointer-events:none}
@@ -59,7 +60,7 @@ h1{font-size:min(7vw,12.2dvh);font-weight:800;line-height:1.17;letter-spacing:.0
 @keyframes roll{to{transform:translateX(-50%)}}
 .film-link{position:absolute;bottom:4%;transform:translateY(50%);left:var(--edge);display:flex;align-items:center;gap:.55em;font-size:clamp(12px,1vw,18px)}
 .film-link svg{color:#ffac55;width:1em}
-#motion{position:absolute;right:var(--edge);bottom:4%;height:32px;width:32px;display:grid;place-items:center;transform:translateY(50%);background:#ffffff20;border-radius:50%}
+#motion{position:absolute;right:var(--edge);bottom:4%;height:38px;width:38px;display:grid;place-items:center;transform:translateY(50%);background:#ffffff20;border-radius:50%}
 #motion svg{stroke-width:2.6;width:16px}
 #motion svg path+path,#motion.paused path:first-child{display:none}
 #motion.paused svg path+path{display:block;fill:currentColor;stroke:none}
@@ -165,7 +166,7 @@ h1{font-size:min(7vw,12.2dvh);font-weight:800;line-height:1.17;letter-spacing:.0
 .actions button{font-size:clamp(15px,1.24vw,24px)}
 
 /* Contact page */
-.end:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 77% 47%,#5fb6ff2b,transparent 42%),url("sky-lab.png") center bottom/cover no-repeat;opacity:.13;mask-image:linear-gradient(135deg,transparent 20%,black)}
+.end.on:before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 77% 47%,#5fb6ff2b,transparent 42%),var(--sky) center bottom/cover no-repeat;opacity:.13;mask-image:linear-gradient(135deg,transparent 20%,black)}
 .invitation{position:absolute;top:21%;left:13%}
 .invitation p{font-size:clamp(15px,min(1.35vw,2.6vh),27px);line-height:1.8}
 .invitation h2{font-size:min(5.25vw,10vh);font-weight:400;line-height:1.24;margin:.25em 0 .62em}
@@ -210,7 +211,7 @@ dialog[open]{display:flex;flex-direction:column;gap:1.5vh}
   .expanded #menu i:first-child{transform:translateY(3.75px) rotate(45deg)}
   .expanded #menu i+i{transform:translateY(-3.75px) rotate(-45deg)}
   nav{display:none}
-  .expanded nav{display:flex;border-radius:16px;background:white;color:var(--ink);position:absolute;right:var(--edge);top:95%;padding:14px 38px;flex-direction:column;gap:0;max-height:84dvh;overflow:auto;touch-action:pan-y;box-shadow:0 15px 45px #142b4d33}
+  .expanded nav{display:flex;border-radius:16px;background:white;color:var(--ink);position:absolute;right:var(--edge);top:95%;padding:14px 38px;flex-direction:column;gap:0;max-height:84dvh;overflow:auto;touch-action:pan-y pinch-zoom;box-shadow:0 15px 45px #142b4d33}
   nav a{padding:12px 0;font-size:17px}
   nav a:after{bottom:6px}
   .contact{gap:.45em;padding:.4em .9em}
@@ -281,7 +282,7 @@ dialog[open]{display:flex;flex-direction:column;gap:1.5vh}
   .sky{bottom:30%;background:linear-gradient(115deg,#d2eeff,#8bcfff 67%)}
   .sky:before{
     content:"";position:absolute;inset:32% 0 0;
-    background:url("sky-lab.png") 86.5% bottom/cover;
+    background:var(--sky) 86.5% bottom/cover;
     mask-image:linear-gradient(transparent,black 34%);
   }
   .identity{left:7%;top:6%;transform:none}
@@ -377,4 +378,54 @@ dialog[open]{display:flex;flex-direction:column;gap:1.5vh}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important;scroll-behavior:auto!important}
+}
+
+
+/* Do not repaint the entire filmstrip below the fold or behind a dialog. */
+@media (max-width:850px){:root{--sky:url("optimized/sky-small.webp")}}
+#row button{background:#173663}
+#row button:focus-visible{outline-offset:-4px}
+#row button:focus-visible img{opacity:.85}
+#stage[aria-busy="true"]:after{content:"加载中…";position:absolute;background:#13284de0;color:#fff;border-radius:24px;padding:8px 18px}
+#stage .retry{background:#fff;color:var(--ink);padding:12px 20px;border-radius:24px}
+#stage img{touch-action:pan-y pinch-zoom}
+#stage video{width:100%;height:100%}
+dialog{height:100dvh}
+#rail{overscroll-behavior-x:contain}
+#rail button:focus-visible{outline-offset:-3px}
+#post .sheet-scroll:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+#post .slide:not(.on) .sheet-scroll{overflow:hidden}
+@media(max-width:400px){
+  .film-link{font-size:12px;left:4vw}
+  #dots a{width:17px;height:36px}
+  #motion{right:4vw}
+}
+@media(max-width:360px){
+  .film-link svg{display:none}
+  .heading h2{font-size:9vw}
+  .actions button{gap:.35em}
+}
+@media(max-aspect-ratio:4/5) and (max-height:670px){
+  .copy{font-size:13px;line-height:1.5}
+  .collage{top:34%}
+  .heading{bottom:18.5%}
+  .actions{bottom:10.5%}
+  .actions button{padding:.5em 1em}
+}
+
+@media(max-width:540px){
+  .project-sheet{grid-template-columns:minmax(0,1fr);font-size:15px;width:89%;gap:22px}
+  .project-feature{padding:0 1em 1em;gap:8px}
+  .project-feature h3{display:flex;flex-wrap:wrap;font-size:1.38em}
+  .project-feature small{font-size:13px}
+  .project-poster{width:calc(100% + 2em);margin:0 -1em .35em}
+  .project-feature a{min-height:44px}
+  .project-intro p,.project-feature p{line-height:1.65}
+  .contact{min-height:38px}
+  #menu{width:42px}
+  .viewer-head .dismiss,.controls button{min-width:42px;min-height:42px}
+}
+@media(max-height:530px) and (orientation:landscape){
+  .chapter:not([data-chapter="about"]) .copy{top:15.5%;line-height:1.32}
+  .chapter:not([data-chapter="about"]) .collage{top:32.5%}
 }

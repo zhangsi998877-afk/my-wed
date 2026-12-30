@@ -21,7 +21,7 @@
 
 新版采用模板的画册结构和内嵌的 Lexend、Pinyon Script 字体，按浏览器宽高自适应。预览不需要安装第三方依赖。
 
-- `public/index.html` 包含首屏、导航和媒体窗口。封面使用卡通人像 `public/portrait-cartoon.png`，点击可查看相册中的原照 `public/portrait-original.jpg`。真人透明人像保留在 `public/portrait.png`。人像的尺寸与位置由 `public/portfolio.css` 中的 `.portrait` 控制。
+- `public/index.html` 包含首屏、导航和媒体窗口。封面使用仓库里的真人透明人像（public/portrait.png），点击可查看个人相册的原照。人像的尺寸与位置由 `public/portfolio.css` 中的 `.portrait` 控制。
 - `public/content.js` 维护栏目、文案、相册分组与拼贴布局。拼贴使用的图片需要同时出现在该栏目的相册中。
 - `public/courses.js` 和 `public/courses.css` 负责课程海报与演示。手势识别是本地模拟，不使用摄像头。
 - `public/sounds/` 下的四段 MP3 与课程编号对应。点击演示时播放，切换演示或离开课程页时停止。课程页右上角可关闭音效，浏览器会记住选择。
@@ -31,3 +31,15 @@
 - `public/assets`、`public/media` 和根目录中的照片来自[原站](https://zyf.codebn.cn/)。原站公开的是构建文件，未取得原始 React 工程。原版对照中将缺失的 JPG 改为同名 WebP，并移除失效的字体样式导入。
 
 原站简介的“六年”和成果区的“4 年”口径不同，画册暂未标注教龄。参赛人数沿用原站的 300+。未配置网址的抖音入口改为原站二维码。
+
+## 图片维护与验收
+
+使用 Node.js 启动本地预览，无需额外安装包。发布用的 WebP 文件保存在 public/optimized，按原相册编号命名。改动照片顺序、封面或项目图后，可在开发机执行以下命令重新生成并检查。生成器使用 Sharp 0.35.3，运行网站不依赖 Sharp。
+
+~~~sh
+npm install --no-save --package-lock=false sharp@0.35.3
+node tools/generate.mjs
+node tools/check.mjs
+~~~
+
+相册预览按栏目读取，放大时才读取大图。视频在打开播放器后加载，翻页或关闭后停止。证书、微信和抖音二维码保留原文件。部署时先发布新资源和脚本，最后切换首页。保留 assets 和 media 目录中的历史素材，避免旧链接失效。

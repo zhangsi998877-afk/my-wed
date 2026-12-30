@@ -10,6 +10,8 @@ const ids = ['home', ...chapters.map(c => c.id), 'contact']
 const icon = '<svg><use href="#up-right"/></svg>'
 const pad = n => String(n).padStart(2, '0')
 const wrap = (i, n) => (i + n) % n
+const thumbFor = new Map(photos.map((item, i) => [item.src, 'optimized/thumb-' + i + '.webp']))
+const appFor = new Map(photos.map(({src}, i) => [src, src.endsWith('.png') ? 'optimized/app-' + i + '.webp' : src]))
 let cur = 0
 const doodles = {
   courses: '<path d="M7 34C40 -19 31 68 59 19S74 65 106 8"/>',
@@ -18,10 +20,10 @@ const doodles = {
   awards: '<path d="m42 4 8 15 23 1-19 9 5 16-17-10-18 9 7-16-20-9 24-1Z"/>'
 }
 
-function projectArticle({id, name, category, poster, tagline, url, description, details}) {
+function projectArticle({id, name, category, tagline, url, description, details}) {
   return `<article class="project-feature" data-project="${id}" aria-label="${name}">
     <button class="project-poster" aria-label="放大${name}海报">
-      <img src="${poster}" width="1774" height="887" loading="lazy" alt="${name} · ${tagline}">
+      <img data-file="optimized/poster-${id}.webp" width="1774" height="887" decoding="async" alt="${name} · ${tagline}">
     </button>
     <h3>${name}<small>${category}</small></h3>
     <p>${description}</p>
@@ -31,7 +33,6 @@ function projectArticle({id, name, category, poster, tagline, url, description, 
 }
 
 chapters.forEach(({id, title, en, copy, pieces, actions, projects, courses, intro}, i) => {
-  $('#chapters').insertAdjacentHTML('beforeend', `<a href="#${id}">${title}</a>`)
   const slide = document.createElement('section')
   slide.className = 'slide chapter'
   slide.dataset.chapter = id
@@ -53,8 +54,8 @@ chapters.forEach(({id, title, en, copy, pieces, actions, projects, courses, intr
       ${projects.map(projectArticle).join('')}
     </div></div>`
     slide.querySelectorAll('.project-poster').forEach((button, n) => {
-      const {poster, name} = projects[n]
-      button.onclick = () => openViewer([{src:poster, title:name+' · 项目海报'}])
+      const {id, name} = projects[n]
+      button.onclick = () => openViewer([{src:`optimized/large-${id}.webp`, title:name+' · 项目海报'}])
     })
     track.append(slide)
     return
@@ -68,7 +69,7 @@ chapters.forEach(({id, title, en, copy, pieces, actions, projects, courses, intr
     const p = document.createElement('button')
     p.className = 'piece'
     p.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%;--delay:${0.10 + k*.34/pieces.length}s`
-    p.innerHTML = `<img draggable="false" src="${photos[photo].src}" alt="${photos[photo].title}" loading="lazy">`
+    p.innerHTML = `<img draggable="false" data-file="optimized/piece-${photo}.webp" alt="${photos[photo].title}" decoding="async">`
     const set = actions.find(([, entries]) => entries.some(item => item.src === photos[photo].src))[1]
     p.onclick = () => openViewer(set, set.findIndex(item => item.src === photos[photo].src))
     collage.append(p)
@@ -87,7 +88,7 @@ track.insertAdjacentHTML('beforeend', `<section class="slide end" aria-label="�
     <p>聊课程、谈合作，欢迎加我微信。<br>也可以在抖音看看最新的课堂片段。</p>
     <button>联系我 <svg viewBox="0 0 200 80"><path pathLength="1" d="M150 14C112 2 34 6 12 30c-18 20 22 38 82 38 62 0 104-12 102-32C194 16 140 8 96 10 58 12 28 20 22 28"/></svg></button>
   </div>
-  <div class="codes">${contact.map(({src,title},i) => `<button><img src="${src}" alt="${title}" loading="lazy">${i?'抖音':'微信'} ${icon}</button>`).join('')}</div>
+  <div class="codes">${contact.map(({src,title},i) => `<button><img data-file="${src}" alt="${title}" decoding="async">${i?'抖音':'微信'} ${icon}</button>`).join('')}</div>
   <a href="#home">回到封面 ↑</a>
   <small>© ${new Date().getFullYear()} 周玉锋 · 乐启享</small>
 </section>`)
@@ -103,22 +104,37 @@ const row = $('#row')
 for (let i=0; i<2; i++) {
   const group = document.createElement('div')
   if (i) group.setAttribute('aria-hidden','true')
-  band.forEach(({src, title}, j) => {
+  band.forEach((photo, j) => {
     const b = document.createElement('button')
-    b.innerHTML = `<img src="${src}" alt="${title}" draggable="false">`
+    b.innerHTML = `<img data-strip="optimized/strip-${photos.indexOf(photo)}.webp" alt="${photo.title}" draggable="false" decoding="async" fetchpriority="low">`
     b.tabIndex = -1
     b.onclick = () => openViewer(band, j)
     group.append(b)
   })
   row.append(group)
 }
+// Only promote the next few photos as the strip approaches the viewport.
+function loadStrip(img) {
+  img.src = img.dataset.strip
+  stripObserver.unobserve(img)
+}
+const stripObserver = new IntersectionObserver(entries => {
+  for (const {target,isIntersecting} of entries) {
+    if (isIntersecting && cur === 0) loadStrip(target)
+  }
+}, {rootMargin:'0px 300px'})
+for (const img of row.querySelectorAll('img')) stripObserver.observe(img)
 let paused = reduced.matches
 function motion() {
   $('#motion').classList.toggle('paused', paused)
   $('#motion').setAttribute('aria-label', paused ? '继续照片滚动' : '暂停照片滚动')
-  row.style.animationPlayState = paused || cur !== 0 || viewer.open ? 'paused' : 'running'
+  row.style.animationPlayState = paused || cur !== 0 || viewer.open || document.hidden ? 'paused' : 'running'
 }
 $('#motion').onclick = () => { paused = !paused; motion() }
+document.addEventListener('visibilitychange', () => {
+  motion()
+  if (document.hidden) stage.querySelector('video')?.pause()
+})
 reduced.onchange = () => { paused = reduced.matches; motion() }
 function speed(rate) {row.getAnimations()[0]?.updatePlaybackRate(rate)}
 $('.band').onpointerenter = e => { if (e.pointerType === 'mouse') speed(.18) }
@@ -129,7 +145,14 @@ function menu(open) {
   $('#menu').setAttribute('aria-expanded',open)
   $('#menu').setAttribute('aria-label',open ? '关闭目录' : '打开目录')
 }
-$('#menu').onclick = () => menu(!post.classList.contains('expanded'))
+$('#menu').onclick = () => {
+  const open = !post.classList.contains('expanded')
+  menu(open)
+  if (open) $('#chapters a').focus({preventScroll:true})
+}
+$('header').addEventListener('focusout', e => {
+  if (post.classList.contains('expanded') && e.relatedTarget && !$('header').contains(e.relatedTarget)) menu(false)
+})
 function place(dx = 0) {
   track.style.transform = `translate3d(calc(${-cur*100}% + ${dx}px),0,0)`
 }
@@ -140,14 +163,18 @@ function render() {
   cur = Math.max(0, ids.indexOf(chapterId))
   const pane = slides[cur].querySelector('.sheet-scroll')
   if (pane) {
+    pane.tabIndex = 0
     const project = [...pane.querySelectorAll('[data-project]')].find(el => el.dataset.project === projectId)
     pane.scrollTop = project ? project.offsetTop - 8 : 0
   }
   slides.forEach((slide,i) => {
     slide.classList.toggle('on',i === cur)
     slide.inert = i !== cur
-    if (Math.abs(i-cur) <= 1) {
-      slide.querySelectorAll('img[loading="lazy"]').forEach(img => { img.loading = 'eager' })
+    if (i === cur) {
+      for (const img of slide.querySelectorAll('img[data-file]')) {
+        img.src = img.dataset.file
+        img.removeAttribute('data-file')
+      }
     }
   })
   post.classList.toggle('light', ['about','courses','projects','awards'].includes(ids[cur]))
@@ -164,7 +191,11 @@ function render() {
 }
 function go(i) {
   i = Math.max(0,Math.min(last,i))
-  if (cur === i) return place()
+  if (cur === i) {
+    if (location.hash.includes('/')) history.replaceState(null, '', '#' + ids[cur])
+    slides[cur].querySelector('.sheet-scroll')?.scrollTo({top:0})
+    return place()
+  }
   history.pushState(null,'','#'+ids[i])
   render()
 }
@@ -172,14 +203,17 @@ post.addEventListener('click', e => {
   const link = e.target.closest('a[href^="#"]')
   if (link && !e.ctrlKey && !e.metaKey) {
     e.preventDefault()
+    const fromMenu = post.classList.contains('expanded')
     menu(false)
     go(ids.indexOf(link.hash.slice(1)))
+    if (fromMenu) $('#menu').focus({preventScroll:true})
   } else if (!e.target.closest('header')) menu(false)
 })
 $('.prev').onclick = () => go(cur-1)
 $('.next').onclick = () => go(cur+1)
 window.addEventListener('hashchange', () => {viewer.close(); render()})
 render()
+requestAnimationFrame(() => requestAnimationFrame(() => post.classList.add('ready')))
 
 // Use the native modal for focus, Escape and keyboard navigation.
 let items, index
@@ -187,13 +221,14 @@ const rail = $('#rail'), stage = $('#stage')
 function openViewer(set, initial = 0) {
   items = set
   rail.replaceChildren()
-  const list = !!(items[0].text || items[0].src.endsWith('.mp4'))
+  const list = Boolean(items[0].text || items[0].src.endsWith('.mp4'))
   rail.classList.toggle('list', list)
   rail.hidden = items === contact || items.length === 1
   $('.controls').hidden = items.length === 1
-  items.forEach(({title,src}, i) => {
+  const railItems = rail.hidden ? [] : items
+  railItems.forEach(({title,src}, i) => {
     const b = document.createElement('button')
-    b.innerHTML = list ? pad(i+1)+' '+title : `<img loading="lazy" src="${src}" alt="${title}">`
+    b.innerHTML = list ? pad(i+1)+' '+title : `<img loading="lazy" decoding="async" src="${thumbFor.get(src) || src}" alt="${title}">`
     b.onclick = () => show(i)
     rail.append(b)
   })
@@ -202,8 +237,14 @@ function openViewer(set, initial = 0) {
   show(initial)
 }
 function clearStage() {
-  stage.querySelector('video')?.pause()
+  const player = stage.querySelector('video')
+  if (player) {
+    player.pause()
+    player.removeAttribute('src')
+    player.load()
+  }
   stage.replaceChildren()
+  stage.removeAttribute('aria-busy')
 }
 function show(i) {
   clearStage()
@@ -211,27 +252,64 @@ function show(i) {
   const {src, title, text} = items[index]
   $('#caption').textContent = title
   $('#counter').textContent = pad(index+1)+' / '+pad(items.length)
+  stage.setAttribute('aria-busy','true')
   if (src.endsWith('.mp4')) {
     stage.innerHTML = `<video controls playsinline autoplay src="${src}" aria-label="${title}"></video>`
   } else {
-    stage.innerHTML = `<img src="${src}" alt="${title}">` + (text ? `<p>${text}</p>` : '')
+    const asset = appFor.get(src) || src
+    stage.innerHTML = `<img src="${asset}" alt="${title}" decoding="async">` + (text ? `<p>${text}</p>` : '')
   }
-  Array.from(rail.children).forEach((b,j) => b.classList.toggle('current', j === index))
+  const media = stage.firstElementChild
+  const ready = () => {
+    if (media === stage.firstElementChild) stage.removeAttribute('aria-busy')
+  }
+  const video = media.tagName === 'VIDEO'
+  media.addEventListener(video ? 'loadedmetadata' : 'load', ready, {once:true})
+  media.addEventListener('error', () => {
+    if (media !== stage.firstElementChild) return
+    ready()
+    const retry = document.createElement('button')
+    retry.className = 'retry'
+    retry.textContent = '加载失败，点击重试'
+    retry.onclick = () => show(index)
+    stage.replaceChildren(retry)
+  }, {once:true})
+  if (video ? media.readyState : media.complete && media.naturalWidth) ready()
+  if (rail.hidden) return
+  Array.from(rail.children).forEach((b,j) => {
+    b.classList.toggle('current', j === index)
+    if (j === index) b.setAttribute('aria-current','true')
+    else b.removeAttribute('aria-current')
+  })
   const b = rail.children[index]
   rail.scrollLeft = b.offsetLeft - (rail.clientWidth - b.offsetWidth)/2
 }
+let swipe
+stage.addEventListener('touchstart', e => {
+  swipe = e.touches.length === 1 && e.target.matches('img') ? e.touches[0] : null
+}, {passive:true})
+stage.addEventListener('touchend', e => {
+  if (!swipe || items.length < 2 || window.visualViewport?.scale > 1) return
+  const dx = e.changedTouches[0].clientX - swipe.clientX
+  const dy = e.changedTouches[0].clientY - swipe.clientY
+  swipe = null
+  if (Math.abs(dx) > Math.max(44,Math.abs(dy)*1.5)) show(index - Math.sign(dx))
+}, {passive:true})
 viewer.onclose = () => { clearStage(); motion() }
 viewer.onclick = e => { if (e.target === viewer) viewer.close() }
 $('.dismiss').onclick = () => viewer.close()
 $('.back').onclick = () => show(index-1)
 $('.forward').onclick = () => show(index+1)
 window.addEventListener('keydown', e => {
-  if (e.key === 'Escape') menu(false)
+  if (e.key === 'Escape' && post.classList.contains('expanded')) {
+    menu(false)
+    $('#menu').focus()
+  }
   if (e.altKey || e.metaKey || e.ctrlKey || e.target.matches('video')) return
   const dir = {ArrowLeft:-1,ArrowRight:1}[e.key]
   if (!dir) return
   e.preventDefault()
-  if (viewer.open) show(index+dir)
+  if (viewer.open) { if (items.length>1) show(index+dir) }
   else go(cur+dir)
 })
 
@@ -289,7 +367,7 @@ post.addEventListener('click', e => {
 },true)
 let lastWheel = 0
 post.addEventListener('wheel', e => {
-  if (e.ctrlKey || viewer.open || Math.abs(e.deltaX)+Math.abs(e.deltaY)<3) return
+  if (post.classList.contains('expanded') || e.ctrlKey || viewer.open || Math.abs(e.deltaX)+Math.abs(e.deltaY)<3) return
   const pane = e.target.closest('.sheet-scroll')
   if (pane && Math.abs(e.deltaY) > Math.abs(e.deltaX) &&
       (e.deltaY < 0 ? pane.scrollTop > 0 : pane.scrollTop + pane.clientHeight < pane.scrollHeight - 1)) {

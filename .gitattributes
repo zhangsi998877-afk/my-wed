@@ -1,0 +1,2 @@
+# Serve top-level static files byte-for-byte on Windows and Unix.
+public/* -text
